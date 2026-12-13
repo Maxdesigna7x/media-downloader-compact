@@ -1,37 +1,28 @@
 from concurrent.futures import ThreadPoolExecutor
-
 from PySide6.QtCore import QSettings, QByteArray, QDate
-from PySide6.QtWidgets import QMainWindow, QWidget
-from PySide6.QtGui import QIcon, QKeySequence, QShortcut
-
-from ..ui import Ui_MainWindow, Ui_TabButtons
-from .config import Config
+from PySide6.QtWidgets import QMainWindow
 from .tab import Tab
-from .about_dialog import AboutDialog
 from .donation_prompt import DonationPrompt
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setup_ui()
-        self.connect_signals_and_slots()
-        
         self.settings = QSettings()
         self.executor = ThreadPoolExecutor()
-        
-        self.create_new_tab()
+        self.setWindowTitle("Media Downloader")
+        self.setup_panel()
+        self.resize(720,390)
         self.read_settings()
-    
 
     def read_settings(self):
-        geometry = self.settings.value("geometry", QByteArray())
+        geometry = self.settings.value("compact_geometry", QByteArray())
         if not geometry.isEmpty():
             self.restoreGeometry(geometry)
     
 
     def write_settings(self):
-        self.settings.setValue("geometry", self.saveGeometry())
-        current_tab = self.ui.tabWidget.currentWidget()
+        self.settings.setValue("compact_geometry", self.saveGeometry())
+        current_tab = self.panel
         self.settings.setValue("download_dir", current_tab.directory_picker.path)
         self.settings.setValue("include_id_in_filename", current_tab.ui.includeIdInFilenameCheckBox.isChecked())
         self.settings.setValue("embed_subtitles", current_tab.ui.embedSubtitlesCheckBox.isChecked())
@@ -69,61 +60,19 @@ class MainWindow(QMainWindow):
 
 
     def closeEvent(self, event):
-        for i in range(self.ui.tabWidget.count()):
-            self.ui.tabWidget.widget(i).destroy()
+        self.panel.destroy()
         self.executor.shutdown(wait=False)
         self.write_settings()
         event.accept()
 
+    def setup_panel(self):
+        download_dir = self.settings.value("download_dir")
+        include_id_in_filename = self.settings.value("include_id_in_filename", True, type=bool)
+        embed_subtitles = self.settings.value("embed_subtitles", True, type=bool)
+        crop_thumbnails = self.settings.value("crop_thumbnails", False, type=bool)
+        _format = self.settings.value("format", "Video")
+        quality = None
 
-    def setup_ui(self):
-        self.ui = Ui_MainWindow()
-        self.ui.setupUi(self)
-        
-        self.about_dialog = AboutDialog(self)
-
-        self.tab_button_layout = QWidget()
-        self.tab_buttons = Ui_TabButtons()
-        self.tab_buttons.setupUi(self.tab_button_layout)
-        self.ui.tabWidget.setCornerWidget(self.tab_button_layout)
-
-        for i in range(1, 10):
-            QShortcut(QKeySequence(f"Alt+{i}"), self).activated.connect(lambda i=i: self.switch_tab(i - 1))
-        QShortcut(QKeySequence("Alt+0"), self).activated.connect(lambda: self.switch_tab(9))
-        QShortcut(QKeySequence("Ctrl+PgUp"), self).activated.connect(lambda: self.switch_tab(offset=-1))
-        QShortcut(QKeySequence("Ctrl+PgDown"), self).activated.connect(lambda: self.switch_tab(offset=1))
-        QShortcut(QKeySequence("Ctrl+w"), self).activated.connect(self.close_tab)
-
-
-    def connect_signals_and_slots(self):
-        self.tab_buttons.aboutButton.clicked.connect(self.about_dialog.exec)
-        self.tab_buttons.newTabButton.clicked.connect(self.create_new_tab)
-        self.ui.tabWidget.tabCloseRequested.connect(self.close_tab)
-    
-
-    def create_new_tab(self):
-        tabs_exist = self.ui.tabWidget.count()
-
-        if tabs_exist:
-            current_tab = self.ui.tabWidget.currentWidget()
-            download_dir = current_tab.directory_picker.path
-            include_id_in_filename = current_tab.ui.includeIdInFilenameCheckBox.isChecked()
-            embed_subtitles = current_tab.ui.embedSubtitlesCheckBox.isChecked()
-            crop_thumbnails = current_tab.ui.cropThumbnailsCheckBox.isChecked()
-            _format = current_tab.ui.formatComboBox.currentText()
-
-            if current_tab.preferred_quality_selected:
-                quality = current_tab.ui.qualityComboBox.currentData()
-            else:
-                quality = None
-        else:
-            download_dir = self.settings.value("download_dir")
-            include_id_in_filename = self.settings.value("include_id_in_filename", True, type=bool)
-            embed_subtitles = self.settings.value("embed_subtitles", True, type=bool)
-            crop_thumbnails = self.settings.value("crop_thumbnails", False, type=bool)
-            _format = self.settings.value("format", "Video")
-            quality = None
-            
         if quality is None:
             match _format:
                 case "Video":
@@ -140,41 +89,5 @@ class MainWindow(QMainWindow):
             new_tab.ui.qualityComboBox.findData(quality)
         )
 
-        self.ui.tabWidget.setCurrentIndex(
-            self.ui.tabWidget.addTab(new_tab, Config.EMPTY_TAB_TEXT)
-        )
-    
-
-    def close_tab(self, index=None):
-        if self.ui.tabWidget.count() == 1:
-            self.close()
-        if index is None:
-            index = self.ui.tabWidget.currentIndex()
-        tab_object = self.ui.tabWidget.widget(index)
-        
-        self.ui.tabWidget.removeTab(index)
-        tab_object.destroy()
-
-
-    def update_tab(self, index, situation=None, progress=None):
-        if situation:
-            if progress and len(progress) == 2:
-                progress_text = f" {progress[0]}/{progress[1]}"
-            else:
-                progress_text = ""
-
-            text = f"{Config.TAB_TEXT[situation]}{progress_text}"
-            self.ui.tabWidget.setTabText(index, text)
-            self.ui.tabWidget.setTabIcon(index, Config.STATUS_LABEL_ICONS[situation])
-        else:
-            self.ui.tabWidget.setTabText(index, Config.EMPTY_TAB_TEXT)
-            self.ui.tabWidget.setTabIcon(index, QIcon())
-    
-
-    def switch_tab(self, index=None, offset=None):
-        if index is not None:
-            self.ui.tabWidget.setCurrentIndex(index)
-        elif offset:           
-            self.ui.tabWidget.setCurrentIndex(
-                self.ui.tabWidget.currentIndex() + offset
-            )
+        self.panel = new_tab
+        self.setCentralWidget(self.panel)

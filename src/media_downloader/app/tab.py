@@ -43,6 +43,8 @@ class Tab(QWidget):
     def setup_ui(self, _format):
         self.ui = Ui_Tab()
         self.ui.setupUi(self)
+        from .theme import arrange
+        arrange(self.ui)
 
         QShortcut(QKeySequence("Alt+f"), self).activated.connect(lambda: self.show_combobox_popup(self.ui.formatComboBox))
         QShortcut(QKeySequence("Alt+q"), self).activated.connect(lambda: self.show_combobox_popup(self.ui.qualityComboBox))
@@ -80,7 +82,8 @@ class Tab(QWidget):
 
 
     def update_status_indicators(self, situation=None, progress=None, percentage=None):
-        tab_index = self.parent.ui.tabWidget.indexOf(self)
+        self.ui.statusIconLabel.setVisible(bool(situation))
+        self.ui.progressBar.setVisible(bool(situation))
         if situation:
             if progress and len(progress) == 2:
                 progress_text = f" {progress[0]}/{progress[1]}"
@@ -90,12 +93,10 @@ class Tab(QWidget):
             self.ui.statusLabel.setText(f"{Config.STATUS_LABEL_TEXT[situation]}{progress_text}")
             if percentage is not None:
                 self.ui.progressBar.setValue(percentage)
-            self.parent.update_tab(tab_index, situation, progress)
-            self.ui.statusIconLabel.setPixmap(Config.STATUS_LABEL_ICONS[situation].pixmap(QSize(28, 28)))
+            self.ui.statusIconLabel.setPixmap(Config.STATUS_LABEL_ICONS[situation].pixmap(QSize(17, 17)))
         else:
             self.ui.statusLabel.setText(str())
             self.ui.progressBar.setValue(0)
-            self.parent.update_tab(tab_index)
             self.ui.statusIconLabel.setPixmap(QPixmap())
 
 

@@ -1,158 +1,23 @@
-<h1>
-<p align="center">
-  <img width="100" src="/resources/icon.png" alt="Logo">
-  <br>Media Downloader
-</h1>
-  <p align="center">
-    <strong>Download video/audio from the web</strong>
-    <br>
-    <a href="https://downloader.markopejic.com/">Website</a>
-    &nbsp;·&nbsp;
-    <a href="#installation">Installation</a>
-    &nbsp;·&nbsp;
-    <a href="#about">About</a>
-    &nbsp;·&nbsp;
-    <a href="#support">Support</a>
-  </p>
-  <p align="center">
-    <img src="/resources/screenshots/plasma-light.png" width="600" alt="Screenshot">
-  </p>
-</p>
+# Media Downloader Compact
 
-## About
+Versión compacta de [Media Downloader 6.0.2 de Marko Pejić](https://github.com/markop404/media-downloader/tree/a6e1c7afff28232f7420225e3e8ac8946c422d38) para Arch Linux. Reúne los enlaces y los ajustes de descarga en una ventana oscura de 720 × 390 píxeles, sin pestañas. El progreso aparece junto a los botones durante la descarga.
 
-A simple Qt frontend for [yt-dlp](https://github.com/yt-dlp/yt-dlp) written in Python.
+![Ventana de Media Downloader Compact](resources/screenshots/compact.png)
 
-- Supports [hundreds of websites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)
-- Supports downloading mp3 and mp4
-- Supports downloading & embedding subtitles
-- Allows you to download and work with multiple URLs at once
-- Automatically embeds video chapters, thumbnails & metadata
-- Supports cropping thumbnails/album art to square shape (useful when downloading music)
+## Instalación en Arch Linux
 
-## Installation
-
-### Linux
-
-<p>
-  <a href="https://flathub.org/apps/com.markopejic.downloader">
-    <img src="/resources/readme/flathub-badge.svg" width="150">
-  </a>
-</p>
+Necesitas Python, Git y FFmpeg. Desde la raíz del repositorio, ejecuta lo siguiente para instalar la aplicación en un entorno virtual y crear el acceso en el menú de tu usuario.
 
 ```bash
-flatpak install flathub com.markopejic.downloader
+bash install.sh
 ```
 
-<p>
-  <a href="https://snapcraft.io/marko-pejic-media-downloader">
-    <img src="/resources/readme/snap-store-badge.svg" width="170">
-  </a>
-</p>
+Busca **Media Downloader** en el menú. Si ya estaba abierto, ciérralo y vuelve a iniciarlo. Esta edición utiliza el mismo identificador de escritorio que la aplicación de Marko Pejić.
 
-```bash
-snap install marko-pejic-media-downloader
-```
+## Uso
 
-### Windows
+Pega un enlace por línea, elige audio o video y selecciona la carpeta de destino. Usa **Load Options** para consultar las calidades y los subtítulos disponibles. Pulsa **Download** para empezar.
 
-<p>
-  <a href="https://apps.microsoft.com/store/detail/9PGDP7TDQVX7">
-    <img src="/resources/readme/microsoft-badge.svg" width="210">
-  </a>
-</p>
+## Créditos y licencia
 
-```bash
-winget install --id 9PGDP7TDQVX7 --source msstore
-```
-
-### macOS
-
-No binaries are currently built for macOS, see [instructions for running from source](#running-from-source-on-macos).
-
-## Support
-
-The easiest way to support this project is to star it on GitHub and recommend the app to others.
-
-You can also make a [donation](https://downloader.markopejic.com/donate).
-
-## Goals
-
-This project aims to create an application that:
-
-- automates things that would have to be done manually on other similar frontends,
-- only has the most used features,
-- has a powerful yet simple and streamlined user interface and
-- is lightweight and has a small amount of dependencies.
-
-It does not aim to create an app that supports:
-
-- translations (that would require substantial changes to the code for few benefits) or
-- advanced configuration options.
-
-It will probably never support macOS because:
-
-- I don't want to pay a subscription to be an ["Apple Developer"](https://developer.apple.com/programs/),
-- I don't have any Mac hardware lying around,
-- that would require substantial changes, like redesigning the app icon, supporting the menu bar, dock...
-- the app wouldn't get accepted in the App Store in the first place as it doesn't meet their [guidelines](https://developer.apple.com/app-store/review/guidelines/#5.2.3) and
-- I don't want to have an automatic update system just for macOS.
-
-## Contributing
-
-Contributions are highly appreciated as long as they follow the project's [goals](#goals).
-
-## License
-
-All versions above (including) 3.1.0 are licensed under [GPL version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html). All versions below 3.1.0 are closed source and are not available in this repository.
-
-## Disclaimer
-
-Videos on YouTube and other sites may be subject to DMCA protection. The authors of Media Downloader do not endorse, and are not responsible for, the use of this application in means that will violate these laws.
-
-## Running from source on macOS
-
-> [!IMPORTANT]
-> The instructions below assume you have [Homebrew](https://brew.sh/) installed.
-
-1. Install Python:
-
-```bash
-brew install python3
-```
-
-2. Install FFmpeg:
-
-```bash
-brew install ffmpeg
-```
-
-3. Clone this repo:
-
-```bash
-git clone https://github.com/markop404/media-downloader/ && cd media-downloader
-```
-
-4. Create & enter a Python virtual environment:
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-```
-
-4. Install the app:
-
-```bash
-pip install .
-```
-
-5. Run the app:
-
-```bash
-media-downloader
-```
-
-To update the app in the future:
-
-```bash
-git pull && pip install --upgrade .
-```
+La interfaz utiliza PySide6 y el motor de descarga es [yt-dlp](https://github.com/yt-dlp/yt-dlp). Esta edición modifica la presentación, el icono y la navegación del proyecto original. Consulta la [documentación original](UPSTREAM.md) y la [licencia GNU GPL v3](COPYING). Los paquetes enlazados en la documentación original corresponden al proyecto de origen.

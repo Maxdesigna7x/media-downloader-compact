@@ -27,3 +27,6 @@ media-downloader = "media_downloader:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "media_downloader.VERSION" }
+
+[tool.setuptools.package-data]
+media_downloader = ["assets/*.png"]

@@ -32,7 +32,7 @@ class Ui_AboutDialog(object):
         self.appIconLabel = QLabel(AboutDialog)
         self.appIconLabel.setObjectName(u"appIconLabel")
         self.appIconLabel.setMaximumSize(QSize(65, 65))
-        self.appIconLabel.setPixmap(QPixmap(u":icon.png"))
+        self.appIconLabel.setPixmap(QApplication.windowIcon().pixmap(256,256))
         self.appIconLabel.setScaledContents(True)
 
         self.headerLayout.addWidget(self.appIconLabel)

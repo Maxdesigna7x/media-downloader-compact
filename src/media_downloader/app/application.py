@@ -1,3 +1,4 @@
+from pathlib import Path
 import platform
 import sys
 import os
@@ -31,7 +32,7 @@ class Application(QApplication):
         self.setDesktopFileName(self.APP_ID)
         self.setApplicationName("MediaDownloader")
         self.setApplicationDisplayName("Media Downloader")
-        self.setWindowIcon(QIcon(":icon.png"))
+        self.setWindowIcon(QIcon(str(Path(__file__).resolve().parents[1] / "assets" / "icon.png")))
 
         self.updater = YtDlpUpdateService(
             QStandardPaths.writableLocation(
@@ -55,6 +56,8 @@ class Application(QApplication):
                             QIcon.setThemeName("breeze")
                             self.setStyle("Adwaita")
 
+        from .theme import style
+        style(self)
         self.main_window = MainWindow()
         self.main_window.show()
     
